@@ -1,61 +1,60 @@
 # Portofolio — Wahyu Cahyaningrum Kusumawati
 
-Website portofolio pribadi satu-halaman: **Data Analyst · GIS & WebGIS Specialist · Data Governance**.
-Desain terang & minimalis, dwibahasa (ID/EN), dengan selektor peran yang memfilter portofolio
-sekaligus mengganti warna aksen situs (teal untuk GIS, amber untuk Data).
+Situs portofolio satu halaman: **Full-Stack WebGIS Developer · Geodetic Engineer (UGM)**.
+Dwibahasa (ID/EN), murni HTML + CSS + JavaScript, tanpa framework, tanpa build, tanpa CDN.
+Aman untuk CSP ketat di `vercel.json`.
 
-Dibangun murni **HTML + CSS + JavaScript** — tanpa framework, tanpa proses build, tanpa dependency
-eksternal. Cocok untuk hosting statis (Vercel) dan aman untuk Content-Security-Policy ketat.
+## Struktur halaman
 
-## Struktur
+1. **Hero**: nama, peran, tagline, tombol "Lihat WebGIS" + "Unduh CV", 4 angka utama
+2. **WebGIS**: 9 kartu bergambar; detail (fitur, arsitektur, stack) ada di modal
+3. **Peta**: 20 peta, masing-masing tampil sebagai thumbnail, dengan filter per kategori
+4. **Data Analyst**: 12 dashboard + 6 dokumen tata kelola data, masing-masing tampil sebagai thumbnail
+5. **Pengalaman**: satu baris per peran, "Rincian" bisa dibuka
+6. **Tentang**: intro singkat, skill, pendidikan, sertifikasi
+7. **Kontak**
 
+Klik thumbnail peta/dashboard untuk membuka tampilan besar; geser dengan tombol panah,
+keyboard (← →), atau swipe di HP.
+
+## Mengedit isi — semua di `assets/js/data.js`
+
+- `short` = 1 kalimat (±15 kata), tampil di kartu. `summary`/`features` hanya tampil di modal.
+  Jaga aturan ini supaya halaman tidak kembali penuh tulisan.
+- **WebGIS baru** → tambah objek di `webgis`. Isi `links: [{ type: "live", url: "..." }]`
+  supaya tombol **Live demo** muncul.
+- **Screenshot WebGIS** → simpan sebagai WebP di `assets/img/screenshots/`
+  (`ainaro.webp`, `dppt.webp`, `caraulun.webp`, `sibangjo.webp`), lebar ±1600 px,
+  plus versi kecil (lebar ±720 px) dengan nama sama di `assets/img/thumbs/screenshots/`.
+  Selama belum ada, kartu menampilkan sampul grafis otomatis.
+- **CV** → `profile.cv.en` / `profile.cv.id`. File disimpan di `assets/cv/`.
+- **Peta baru** → tambah satu baris di `maps` (pilih `cat` dari `mapCategories`).
+- **Dashboard baru** → tambah satu baris di `dashboards` (pilih `cat` dari `dashCategories`).
+  Isi `tableau` dengan URL Tableau Public bila ada, tombolnya otomatis muncul.
+- **Kategori baru** → tambah di `mapCategories` / `dashCategories`; chip filter muncul otomatis.
+- **Angka hero** → `stats`.
+
+## Gambar
+
+Semua gambar sudah dikonversi ke WebP ukuran web (peta maks. 2400 px, dashboard 1800 px),
+dengan thumbnail di `assets/img/thumbs/`. Jangan unggah PNG resolusi cetak (puluhan MB)
+langsung ke situs; simpan file aslinya di tempat lain.
+
+Contoh konversi gambar baru (Python + Pillow):
+
+```python
+from PIL import Image
+im = Image.open("peta.png").convert("RGB")
+im.thumbnail((2400, 2400)); im.save("assets/img/maps/peta.webp", quality=82)
+im.thumbnail((720, 720));   im.save("assets/img/thumbs/maps/peta.webp", quality=78)
 ```
-index.html                 Halaman (satu-halaman, semantik)
-assets/css/styles.css      Gaya visual
-assets/js/data.js          >>> KONTEN — SATU-SATUNYA FILE UTAMA UNTUK DIEDIT <<<
-assets/js/app.js           Logika interaktif (jarang perlu disentuh)
-vercel.json                Security headers (CSP, HSTS, dll.)
-robots.txt / .gitignore
-assets/cv/                 Taruh 2 file CV (PDF) di sini
-assets/img/screenshots/    Tangkapan layar WebGIS/aplikasi
-assets/img/maps/           Gambar peta
-assets/img/docs/           Cuplikan dokumen (SOP, metadata, laporan)
-assets/img/people/         Foto profil & foto pemberi testimoni (opsional)
-```
 
-## Cara deploy ke Vercel
+## Uji lokal & deploy
 
-1. Unggah folder ini ke sebuah repository GitHub (atau pakai Vercel CLI).
-2. Di Vercel: **Add New → Project → Import** repo tersebut.
-3. Framework Preset: **Other**. Build Command: **(kosongkan)**. Output Directory: **(kosongkan)**.
-4. **Deploy**. Selesai — `vercel.json` otomatis menerapkan header keamanan.
+`python3 -m http.server 8080` → buka `http://localhost:8080`.
+Deploy: push ke GitHub, Vercel akan redeploy otomatis (Framework: Other, tanpa build command).
 
-Uji lokal (opsional): `python3 -m http.server 8080` lalu buka `http://localhost:8080`.
+## Kerahasiaan
 
-## Cara mengedit isi (semua di `assets/js/data.js`)
-
-Semua teks berformat dwibahasa `{ id: "…", en: "…" }`.
-
-- **Dashboard Tableau** → di proyek `kemenko-dashboards`, isi `url` tiap item `evidence`
-  dengan tautan **Tableau Public** (mis. `https://public.tableau.com/views/NamaViz/Sheet`).
-  Selama `url` kosong, tampil placeholder rapi.
-- **Gambar** (screenshot/peta/dokumen) → taruh file di folder `assets/img/...`,
-  lalu samakan namanya dengan `src` pada `evidence`/`mapGallery`. Belum ada file =
-  placeholder otomatis (tidak error).
-- **CV** → taruh `CV_Wahyu_Cahyaningrum_ID.pdf` & `..._EN.pdf` di `assets/cv/`
-  (atau ubah nama file pada objek `cv`).
-- **Foto profil** → taruh di `assets/img/people/wahyu.jpg` (atau ubah `profile.photo`).
-  Bila tak ada, tampil ikon placeholder.
-- **Testimoni** → ganti isi array `testimonials` dengan kutipan asli (nama, jabatan, foto opsional).
-- **Tautan aksi proyek** → isi array `links` tiap proyek (`type`: `live`/`tableau`/`github`/`doc`/`link`).
-
-Tag `discipline` (`data` / `gis` / `both`) di tiap proyek, skill, dan sertifikasi menentukan
-apa yang tampil saat pengunjung memilih peran di hero — biarkan terisi.
-
-## Keamanan & kerahasiaan
-
-- Tidak ada data mentah di kode. Tampilkan hanya **agregat / tangkapan layar**.
-- Sensor koordinat presisi, NIK, dan nomor dokumen sebelum mengunggah gambar; beri watermark bila perlu.
-- Embed Tableau sebaiknya hanya data publik/agregat.
-- CSP membatasi sumber ke domain sendiri + Tableau Public saja.
-- Untuk bukti sensitif, gunakan tautan Google Drive berizin (jenis `link`) alih-alih menaruh file.
+Data DPPT Bojonegoro bersifat rahasia: tidak ada link publik, dan screenshot wajib di-blur
+(nama pemilik, NIB, koordinat presisi) sebelum diunggah.

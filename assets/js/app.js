@@ -1,152 +1,257 @@
 /* =============================================================================
    app.js — Logika interaktif portofolio (edit KONTEN di data.js, bukan di sini)
-   Nol dependency eksternal. Menghormati prefers-reduced-motion.
+   Tanpa dependency eksternal (aman untuk CSP ketat). Menghormati reduced-motion.
    ============================================================================= */
 (function () {
   "use strict";
   var S = window.SITE;
   if (!S) { console.error("data.js belum termuat."); return; }
-
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* --------------------------------------------------- Label UI dwibahasa -- */
   var UI = {
-    "nav.about": { id: "Tentang", en: "About" },
-    "nav.help": { id: "Layanan", en: "Services" },
-    "nav.exp": { id: "Pengalaman", en: "Experience" },
-    "nav.portfolio": { id: "Portofolio", en: "Portfolio" },
+    "nav.webgis": { id: "WebGIS", en: "WebGIS" },
     "nav.maps": { id: "Peta", en: "Maps" },
-    "nav.certs": { id: "Sertifikasi", en: "Certifications" },
+    "nav.data": { id: "Data Analyst", en: "Data Analyst" },
+    "nav.exp": { id: "Pengalaman", en: "Experience" },
+    "nav.about": { id: "Tentang", en: "About" },
     "nav.contact": { id: "Kontak", en: "Contact" },
-    "hero.eyebrow": { id: "Portofolio Interaktif", en: "Interactive Portfolio" },
-    "hero.cta1": { id: "Lihat Portofolio", en: "View Portfolio" },
-    "hero.cta2": { id: "Hubungi Saya", en: "Get in Touch" },
-    "hero.roleSelect": {
-  id: "Eksplorasi Berdasarkan Keahlian",
-  en: "Explore by Expertise"
-},
-    "role.all.t": { id: "Gabungan", en: "Combined" },
-    "role.all.d": { id: "Data Analis dan GIS/WebGIS", en: "Data Analytics and GIS/WebGIS" },
-    "role.data.t": { id: "Data Analyst", en: "Data Analyst" },
-    "role.data.d": { id: "Dashboard, BI, statistik & tata kelola data", en: "Dashboards, BI, statistics & data governance" },
-    "role.gis.t": { id: "GIS & WebGIS", en: "GIS & WebGIS" },
-    "role.gis.d": { id: "Analisis spasial, pemetaan & WebGIS", en: "Spatial analysis, mapping & WebGIS" },
-    "about.eyebrow": { id: "Perkenalan", en: "Introduction" },
-    "about.edu": { id: "Pendidikan", en: "Education" },
-    "about.skills": { id: "Kompetensi Inti", en: "Core Competencies" },
-    "help.eyebrow": { id: "Layanan", en: "Services" },
-    "help.title": { id: "Bagaimana saya bisa membantu", en: "How I can help" },
-    "help.sub": { id: "Dua bidang keahlian yang saling melengkapi. Klik untuk melihat rinciannya.", en: "Two complementary areas of expertise. Click to see the details." },
-    "exp.eyebrow": { id: "Perjalanan Profesional", en: "Professional Journey" },
-    "exp.title": { id: "Pengalaman lintas pemerintah, BUMN & swasta", en: "Experience across government, state-owned enterprise (SOE) & private sector" },
-    "port.eyebrow": { id: "Portofolio", en: "Portfolio" },
-    "port.title": { id: "Proyek & bukti dukung", en: "Projects & supporting evidence" },
-    "port.sub": { id: "Saring sesuai kebutuhan Anda. Klik kartu untuk melihat bukti dukung: dashboard Tableau, tangkapan layar WebGIS, peta, dan cuplikan dokumen.", en: "Filter by what you need. Click a card to see supporting evidence: Tableau dashboards, WebGIS screenshots, maps, and document excerpts." },
+    "hero.cta1": { id: "Lihat WebGIS", en: "See WebGIS work" },
+    "hero.cv": { id: "Unduh CV", en: "Download CV" },
+    "webgis.eyebrow": { id: "WebGIS Showcase", en: "WebGIS Showcase" },
+    "webgis.title": { id: "Aplikasi peta yang saya bangun", en: "Map applications I've built" },
+    "maps.eyebrow": { id: "Peta", en: "Maps" },
+    "maps.title": { id: "Kartografi dan peta tematik", en: "Cartography and thematic maps" },
+    "data.eyebrow": { id: "Data Analyst", en: "Data Analyst" },
+    "data.title": { id: "Dashboard dan tata kelola data", en: "Dashboards and data governance" },
     "filter.all": { id: "Semua", en: "All" },
-    "filter.data": { id: "Data Analytics", en: "Data Analytics" },
-    "filter.gis": { id: "GIS & WebGIS", en: "GIS & WebGIS" },
-    "maps.eyebrow": { id: "Galeri Kartografi", en: "Cartography Gallery" },
-    "maps.title": { id: "Peta & produk spasial", en: "Maps & spatial products" },
-    "maps.sub": { id: "Kumpulan peta tematik, terestrial, dan hidrografi sebagai bukti keterampilan kartografi.", en: "A collection of thematic, terrestrial, and hydrographic maps demonstrating cartographic skill." },
-    "certs.eyebrow": { id: "Sertifikasi", en: "Certifications" },
-    "certs.title": { id: "Sertifikasi profesional", en: "Professional certifications" },
-    "tst.eyebrow": { id: "Testimoni", en: "Testimonials" },
-    "tst.title": { id: "Apa kata rekan kerja", en: "What colleagues say" },
-    "contact.eyebrow": { id: "Mari Terhubung", en: "Let's Connect" },
-    "contact.title": { id: "Terbuka untuk kolaborasi & peluang", en: "Open to collaboration & opportunities" },
-    "contact.sub": { id: "Tertarik membahas peran di bidang data analytics, GIS/WebGIS, atau tata kelola data? Silakan hubungi saya.", en: "Interested in discussing roles in data analytics, GIS/WebGIS, or data governance? Feel free to reach out." },
+    "lb.tableau": { id: "Buka di Tableau Public", en: "Open in Tableau Public" },
+    "exp.eyebrow": { id: "Pengalaman", en: "Experience" },
+    "exp.title": { id: "Pemerintah, BUMN, dan swasta", en: "Government, state-owned, and private sector" },
+    "exp.more": { id: "Rincian", en: "Details" },
+    "about.eyebrow": { id: "Tentang", en: "About" },
+    "about.edu": { id: "Pendidikan", en: "Education" },
+    "about.certs": { id: "Sertifikasi", en: "Certifications" },
+    "contact.eyebrow": { id: "Kontak", en: "Contact" },
+    "contact.title": { id: "Mari bicara soal WebGIS dan data spasial", en: "Let's talk WebGIS and spatial data" },
     "contact.copy": { id: "Salin email", en: "Copy email" },
     "contact.copied": { id: "Tersalin!", en: "Copied!" },
-    "contact.built": { id: "Dibuat dengan HTML, CSS & JavaScript · Situs statis", en: "Built with HTML, CSS & JavaScript · Static site" },
-    "modal.impact": { id: "Dampak", en: "Impact" },
-    "modal.tools": { id: "Perangkat", en: "Tools" },
-    "modal.evidence": { id: "Bukti Dukung", en: "Supporting Evidence" },
-    "modal.links": { id: "Tautan", en: "Links" },
-    "evi.soon.tableau": { id: "Dashboard Tableau akan tersaji di sini", en: "Tableau dashboard will appear here" },
-    "evi.soon.image": { id: "Tangkapan layar akan tersaji di sini", en: "Screenshot will appear here" },
-    "evi.soon.map": { id: "Peta akan tersaji di sini", en: "Map will appear here" },
-    "evi.soon.doc": { id: "Cuplikan dokumen akan tersaji di sini", en: "Document excerpt will appear here" },
-    "evi.open": { id: "Buka tautan", en: "Open link" },
-    "proj.evidence": { id: "bukti dukung", en: "evidence" },
-    "proj.view": { id: "Lihat detail", en: "View details" },
-    "kind.tableau": { id: "Dashboard", en: "Dashboard" },
-    "kind.image": { id: "WebGIS", en: "WebGIS" },
-    "kind.map": { id: "Peta", en: "Map" },
-    "kind.doc": { id: "Dokumen", en: "Document" },
-    "kind.link": { id: "Tautan", en: "Link" },
-    "link.live": { id: "Aplikasi Langsung", en: "Live app" },
-    "link.tableau": { id: "Tableau Public", en: "Tableau Public" },
+    "contact.updated": { id: "Diperbarui", en: "Updated" },
+    "card.live": { id: "Live demo", en: "Live demo" },
+    "card.detail": { id: "Detail", en: "Details" },
+    "card.private": { id: "Data rahasia · demo atas permintaan", en: "Confidential data · demo on request" },
+    "card.academic": { id: "Akademik", en: "Academic" },
+    "modal.contribution": { id: "Peran dan kontribusi", en: "Role & contribution" },
+    "modal.mechanisms": { id: "Mekanisme implementasi", en: "Implementation approach" },
+    "modal.features": { id: "Fitur utama", en: "Key features" },
+    "modal.arch": { id: "Arsitektur", en: "Architecture" },
+    "modal.tools": { id: "Stack", en: "Stack" },
+    "modal.evidence": { id: "Bukti dukung", en: "Evidence" },
+    "modal.private": { id: "Aplikasi ini memuat data pertanahan rahasia, sehingga tautan publik tidak disediakan. Demo dapat ditunjukkan saat wawancara.", en: "This app holds confidential land data, so no public link is provided. A demo can be shown during an interview." },
+    "evi.soon": { id: "Gambar belum tersedia", en: "Image not available yet" },
+    "link.live": { id: "Buka aplikasi", en: "Open app" },
     "link.github": { id: "GitHub", en: "GitHub" },
+    "link.tableau": { id: "Tableau Public", en: "Tableau Public" },
     "link.doc": { id: "Dokumen", en: "Document" },
     "link.link": { id: "Kunjungi", en: "Visit" }
   };
 
-  var lang = "id", role = "all", filter = "all";
+  var lang = "id";
+  var filters = { maps: "all", data: "all" };
   function t(k) { return (UI[k] && UI[k][lang]) || k; }
-  function tv(o) { return o ? (o[lang] || o.id || o.en || "") : ""; }
+  function tv(o) { return o == null ? "" : (typeof o === "string" ? o : (o[lang] || o.id || o.en || "")); }
   function el(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function thumbOf(src) { return src ? src.replace("assets/img/", "assets/img/thumbs/") : ""; }
 
+  var P = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   var ICON = {
-    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4"/></svg>',
-    tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M12 8l5-3M12 8L7 5M12 14l5-3M12 14l-5-3"/></svg>',
-    cert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9 14l-1 7 4-2 4 2-1-7"/></svg>',
-    evi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M6 3h8l5 5v13H6z"/></svg>',
-    img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-9 9M11 5H5v14h14v-6"/></svg>',
-    github: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5a3 3 0 0 0-.9-2.6c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.2 1.6 5.1 1.9 5.1 1.9a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.6 9c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.4V21"/></svg>'
+    pin: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" ' + P + '><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" ' + P + '><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4"/></svg>',
+    tree: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 3v18M12 8l5-3M12 8L7 5M12 14l5-3M12 14l-5-3"/></svg>',
+    github: '<svg viewBox="0 0 24 24" ' + P + '><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5a3 3 0 0 0-.9-2.6c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.2 1.6 5.1 1.9 5.1 1.9a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.6 9c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.4V21"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" ' + P + '><path d="M14 5h5v5M19 5l-9 9M11 5H5v14h14v-6"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" ' + P + '><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" ' + P + '><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    img: '<svg viewBox="0 0 24 24" ' + P + '><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+    cert: '<svg viewBox="0 0 24 24" ' + P + '><circle cx="12" cy="9" r="6"/><path d="M9 14l-1 7 4-2 4 2-1-7"/></svg>',
+    webgis: '<svg viewBox="0 0 24 24" ' + P + '><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l3-3 2 2 4-4"/></svg>',
+    map: '<svg viewBox="0 0 24 24" ' + P + '><path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" ' + P + '><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
   };
+  function ico(name) { return '<span class="ico" aria-hidden="true">' + (ICON[name] || "") + '</span>'; }
 
-  function disc(d) {
-    if (d === "gis") return { cls: "pill--gis", text: "GIS/WebGIS" };
-    if (d === "data") return { cls: "pill--data", text: "Data" };
-    return { cls: "pill--both", text: "Data + GIS" };
-  }
-  function matches(itemDisc, want) {
-    if (want === "all") return true;
-    if (itemDisc === "both") return true;
-    return itemDisc === want;
-  }
-  function inlineIco(svg, color) {
-    return '<span class="ico" style="display:inline-flex;width:15px;height:15px;vertical-align:-2px' + (color ? ';color:' + color : '') + '">' + svg + '</span>';
-  }
-
-  /* Gambar dengan placeholder rapi bila belum ada file */
-  function imgFallback(src, alt, phText, phClass) {
+  /* Gambar dengan cadangan: bila file tidak ada, tampilkan sampul grafis. */
+  function imgOr(src, alt, fallbackHTML, cls) {
     var wrap = document.createElement("div");
-    wrap.style.width = "100%";
+    wrap.className = cls || "";
+    wrap.innerHTML = fallbackHTML;
+    if (!src) return wrap;
     var img = new Image();
-    img.alt = alt || ""; img.className = "evi-img";
-    img.onload = function () { wrap.innerHTML = ""; wrap.appendChild(img); };
-    img.onerror = function () {
-      wrap.innerHTML = '<div class="' + (phClass || "evi-ph") + '">' + ICON.img + '<span>' + esc(phText) + '</span></div>';
-    };
-    if (src) img.src = src; else img.onerror();
+    img.alt = alt || ""; img.decoding = "async";
+    img.onload = function () { wrap.innerHTML = ""; wrap.appendChild(img); wrap.classList.add("has-img"); };
+    img.src = src;
     return wrap;
+  }
+  function imgChain(srcs, alt, fallbackHTML, cls) {
+    var wrap = document.createElement("div");
+    wrap.className = cls || "";
+    wrap.innerHTML = fallbackHTML;
+    var list = srcs.filter(Boolean), i = 0;
+    (function next() {
+      if (i >= list.length) return;
+      var img = new Image();
+      img.alt = alt || ""; img.decoding = "async";
+      img.onload = function () { wrap.innerHTML = ""; wrap.appendChild(img); wrap.classList.add("has-img"); };
+      img.onerror = function () { i++; next(); };
+      img.src = list[i];
+    })();
+    return wrap;
+  }
+  function coverArt(title) {
+    var words = String(title).replace(/[^A-Za-z0-9\s–-]/g, "").split(/[\s–-]+/).filter(Boolean);
+    var ini = (words.length > 1 ? words[0][0] + words[1][0] : String(title).slice(0, 2)).toUpperCase();
+    return '<div class="cover-art"><span class="ca-ini">' + esc(ini) + '</span><span class="ca-pin">' + ICON.pin + '</span></div>';
   }
 
   /* ================================================================ HERO -- */
   function renderHero() {
-    el("hero-role").textContent = tv(S.profile.role);
-    el("hero-tagline").textContent = tv(S.profile.tagline);
-    var m = el("hero-meta");
-    m.innerHTML =
-      '<span>' + inlineIco(ICON.map) + esc(tv(S.profile.location)) + '</span>' +
-      '<a href="mailto:' + esc(S.profile.email) + '">' + inlineIco(ICON.mail) + esc(S.profile.email) + '</a>' +
-      '<a href="' + esc(S.profile.linkedin) + '" target="_blank" rel="noopener noreferrer">' + inlineIco(ICON.linkedin) + 'LinkedIn</a>';
-    // Foto (bila ada)
+    var p = S.profile;
+    el("hero-role").textContent = tv(p.role);
+    el("hero-tagline").textContent = tv(p.tagline);
+    el("hero-meta").innerHTML =
+      '<span>' + ico("pin") + esc(tv(p.location)) + '</span>' +
+      '<a href="mailto:' + esc(p.email) + '">' + ico("mail") + esc(p.email) + '</a>' +
+      '<a href="' + esc(p.linkedin) + '" target="_blank" rel="noopener noreferrer">' + ico("linkedin") + 'LinkedIn</a>' +
+      (p.github ? '<a href="' + esc(p.github) + '" target="_blank" rel="noopener noreferrer">' + ico("github") + 'GitHub</a>' : '');
+
+    // Tombol CV: utamakan bahasa yang sedang aktif, cadangkan ke bahasa lain.
+    var cv = p.cv || {}, url = cv[lang] || cv.en || cv.id, cvLang = cv[lang] ? lang : (cv.en ? "en" : "id");
+    el("hero-cv").innerHTML = url
+      ? '<a class="btn btn-outline" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + ICON.down + '<span>' + t("hero.cv") + (cvLang !== lang ? ' (' + cvLang.toUpperCase() + ')' : '') + '</span></a>'
+      : '';
+
     var ph = el("hero-photo");
-    if (S.profile.photo) {
+    if (p.photo && !ph.querySelector("img")) {
       var im = new Image();
-      im.alt = "Wahyu Cahyaningrum Kusumawati";
-      im.style.width = "100%"; im.style.height = "100%"; im.style.objectFit = "cover";
-      im.onload = function () { ph.innerHTML = ""; ph.appendChild(im); };
-      im.src = S.profile.photo; // jika gagal, placeholder bawaan tetap tampil
+      im.alt = p.name;
+      im.onload = function () { ph.innerHTML = ""; ph.appendChild(im); ph.removeAttribute("aria-hidden"); };
+      im.src = p.photo;
     }
+  }
+
+  function renderStats() {
+    el("hero-stats").innerHTML = (S.stats || []).map(function (s) {
+      return '<div class="stat">' +
+        '<span class="stat-ico">' + (ICON[s.icon] || "") + '</span>' +
+        '<div><div class="num" data-count="' + s.value + '"' + (s.suffix ? ' data-suffix="' + esc(s.suffix) + '"' : '') + '>' +
+          (reduce ? s.value + (s.suffix || "") : "0") + '</div>' +
+        '<div class="lbl">' + esc(tv(s.label)) + '</div></div>' +
+      '</div>';
+    }).join("");
+    countUp();
+  }
+
+  /* ====================================================== WEBGIS SHOWCASE -- */
+  function renderWebgis() {
+    var grid = el("wg-grid"); grid.innerHTML = "";
+    S.webgis.forEach(function (w) {
+      var title = tv(w.title);
+      var live = (w.links || []).filter(function (l) { return l.type === "live" && l.url; })[0];
+      var card = document.createElement("article");
+      card.className = "wg-card" + (w.academic ? " wg-card--academic" : "");
+
+      // Coba thumbnail dulu, lalu gambar penuh, lalu sampul grafis.
+      var media = imgChain([thumbOf(w.cover), w.cover], title, coverArt(title), "wg-media");
+
+      var badges = '';
+      if (w.academic) badges += '<span class="badge badge--muted">' + t("card.academic") + '</span>';
+      if (w.confidential) badges += '<span class="badge badge--lock">' + ICON.lock + t("card.private") + '</span>';
+
+      var tools = (w.tools || []).slice(0, 4).map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join("");
+      var body = document.createElement("div");
+      body.className = "wg-body";
+      body.innerHTML =
+        '<div class="wg-meta">' + esc(tv(w.client)) + (w.year ? ' · ' + esc(w.year) : '') + '</div>' +
+        '<h3>' + esc(title) + '</h3>' +
+        '<p class="wg-short">' + esc(tv(w.short)) + '</p>' +
+        (badges ? '<div class="wg-badges">' + badges + '</div>' : '') +
+        (tools ? '<div class="tools">' + tools + '</div>' : '') +
+        '<div class="wg-actions">' +
+          (live ? '<a class="btn btn-primary btn-sm" href="' + esc(live.url) + '" target="_blank" rel="noopener noreferrer">' + ICON.ext + '<span>' + t("card.live") + '</span></a>' : '') +
+          '<button class="btn btn-outline btn-sm" type="button" data-open="' + esc(w.id) + '"><span>' + t("card.detail") + '</span>' + ICON.arrow + '</button>' +
+        '</div>';
+
+      card.appendChild(media);
+      card.appendChild(body);
+      card.querySelector('[data-open]').addEventListener("click", function () { openWebgis(w); });
+      media.addEventListener("click", function () { openWebgis(w); });
+      grid.appendChild(card);
+    });
+  }
+
+  /* ======================================================= GALERI (PETA & DATA) -- */
+  /* key: 'maps' | 'data'. Setiap gambar tampil sebagai tile sendiri. */
+  var GAL = {
+    maps: function () { return { items: S.maps || [], cats: S.mapCategories || [] }; },
+    data: function () { return { items: S.dashboards || [], cats: S.dashCategories || [] }; }
+  };
+  function catLabel(cats, id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? tv(c.label) : ""; }
+
+  function renderGallery(key) {
+    var g = GAL[key](), f = filters[key];
+    var bar = el(key + "-filter");
+    var chips = [{ id: "all", label: null }].concat(g.cats);
+    bar.innerHTML = chips.map(function (c) {
+      var n = c.id === "all" ? g.items.length : g.items.filter(function (i) { return i.cat === c.id; }).length;
+      return '<button class="chip' + (c.id === f ? " active" : "") + '" type="button" data-cat="' + esc(c.id) + '">' +
+        esc(c.id === "all" ? t("filter.all") : tv(c.label)) + ' <span class="chip-n">' + n + '</span></button>';
+    }).join("");
+    bar.querySelectorAll(".chip").forEach(function (b) {
+      b.addEventListener("click", function () { filters[key] = b.getAttribute("data-cat"); renderGallery(key); });
+    });
+
+    var cat = g.cats.filter(function (c) { return c.id === f; })[0];
+    el(key + "-note").textContent = cat && cat.note ? tv(cat.note) : "";
+
+    var list = g.items.filter(function (i) { return f === "all" || i.cat === f; });
+    var grid = el(key + "-grid"); grid.innerHTML = "";
+    list.forEach(function (it, idx) {
+      var title = tv(it.title);
+      var tile = document.createElement("button");
+      tile.type = "button"; tile.className = "tile";
+      var media = imgChain([thumbOf(it.src), it.src], title, '<div class="evi-ph">' + ICON.img + '</div>', "tile-media");
+      tile.appendChild(media);
+      var cap = document.createElement("div"); cap.className = "tile-cap";
+      cap.innerHTML = '<span class="tile-cat">' + esc(catLabel(g.cats, it.cat)) + '</span><span class="tile-title">' + esc(title) + '</span>';
+      tile.appendChild(cap);
+      tile.addEventListener("click", function () { openLightboxList(list.map(function (x) {
+        return { src: x.src, title: tv(x.title), sub: [x.org, catLabel(g.cats, x.cat)].filter(Boolean).join(" · "), tableau: x.tableau };
+      }), idx); });
+      grid.appendChild(tile);
+    });
+  }
+
+  /* ========================================================== EXPERIENCE -- */
+  function renderExperience() {
+    var wrap = el("timeline"); wrap.innerHTML = "";
+    S.experience.forEach(function (x) {
+      var it = document.createElement("div"); it.className = "tl-item";
+      var pts = (x.points || []).map(function (p) { return '<li>' + esc(tv(p)) + '</li>'; }).join("");
+      it.innerHTML =
+        '<div class="when">' + esc(tv(x.period)) + '</div>' +
+        '<div class="body">' +
+          '<h4>' + esc(tv(x.role)) + '</h4>' +
+          '<div class="org">' + esc(x.org) + (x.location ? ' · ' + esc(x.location) : '') + '</div>' +
+          '<p class="note">' + esc(tv(x.short)) + '</p>' +
+          (pts ? '<details><summary>' + t("exp.more") + '</summary><ul>' + pts + '</ul></details>' : '') +
+        '</div>';
+      wrap.appendChild(it);
+    });
   }
 
   /* =============================================================== ABOUT -- */
@@ -155,553 +260,232 @@
     var e = S.profile.education;
     function row(k, v) { return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span></div>'; }
     el("edu-body").innerHTML =
-      '<div style="font-size:18px;font-weight:700;color:var(--ink);margin-bottom:2px">' + esc(e.school) + '</div>' +
-      '<div style="color:var(--muted);font-size:13.5px;margin-bottom:14px">' + esc(tv(e.degree)) + '</div>' +
+      '<div class="edu-school">' + esc(e.school) + '</div>' +
+      '<div class="edu-degree">' + esc(tv(e.degree)) + '</div>' +
       row(lang === "id" ? "Periode" : "Period", e.period) +
-      row("GPA", e.gpa) +
+      row("IPK / GPA", e.gpa) +
       row(lang === "id" ? "Skripsi" : "Thesis", tv(e.thesis));
-  }
 
-  function renderSkills() {
-    var g = el("skills-grid");
-    g.innerHTML = "";
-
-    S.skills
-        .filter(function (s) {
-            return matches(s.discipline, role);
-        })
-        .forEach(function (s) {
-
-            var c = document.createElement("div");
-            c.className = "skill-card";
-
-            var tags = "";
-
-            s.items.forEach(function (item, index) {
-                tags += '<span class="tag ' + (index >= 3 ? 'hidden' : '') + '">' +
-                    esc(item) +
-                    '</span>';
-            });
-
-            c.innerHTML =
-                '<h4>' + esc(tv(s.group)) + '</h4>' +
-                '<div class="tags">' +
-                    tags +
-                '</div>';
-
-            if (s.items.length > 5) {
-                var btn = document.createElement("button");
-                btn.className = "skill-toggle";
-                btn.innerHTML = tv({
-    id: "Lihat Selengkapnya ▼",
-    en: "See More ▼"
-});
-
-                btn.onclick = function () {
-
-                    var hidden = c.querySelectorAll(".tag.hidden");
-
-                    if (hidden.length > 0) {
-
-                        hidden.forEach(function (tag) {
-                            tag.classList.remove("hidden");
-                        });
-
-                        btn.innerHTML = "Show Less ▲";
-
-                    } else {
-
-                        c.querySelectorAll(".tag").forEach(function (tag, i) {
-                            if (i >= 5) {
-                                tag.classList.add("hidden");
-                            }
-                        });
-
-                        btn.innerHTML = "See More ▼";
-                    }
-
-                };
-
-                c.appendChild(btn);
-            }
-
-            g.appendChild(c);
-        });
-}
-
-  /* ============================================================= SERVICES - */
-  function renderServices() {
-    var wrap = el("services"); wrap.innerHTML = "";
-    S.services.forEach(function (sv, idx) {
-      var open = idx === 0;
-      var card = document.createElement("div");
-      card.className = "svc" + (open ? " open" : "");
-      var pts = sv.points.map(function (p) { return '<li>' + esc(tv(p)) + '</li>'; }).join("");
-      var icon = sv.discipline === "data"
-        ? '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
-        : '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-      card.innerHTML =
-        '<button class="svc-head" aria-expanded="' + open + '">' +
-          '<span class="svc-ico">' + icon + '</span>' +
-          '<span class="txt"><h3>' + esc(tv(sv.title)) + '</h3><p>' + esc(tv(sv.blurb)) + '</p></span>' +
-          '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' +
-        '</button>' +
-        '<div class="svc-body"><ul>' + pts + '</ul></div>';
-      var head = card.querySelector(".svc-head");
-      head.addEventListener("click", function () {
-        var isOpen = card.classList.toggle("open");
-        head.setAttribute("aria-expanded", String(isOpen));
-      });
-      wrap.appendChild(card);
-    });
-  }
-
-  /* =========================================================== EXPERIENCE - */
-  function renderExperience() {
-    var wrap = el("timeline"); wrap.innerHTML = "";
-    S.experience.filter(function (x) { return matches(x.discipline, role); }).forEach(function (x) {
-      var it = document.createElement("div"); it.className = "tl-item";
-      it.innerHTML =
-        '<div class="when">' + esc(x.period) + '</div>' +
-        '<div class="body">' +
-          '<div class="org">' + esc(x.org) + (x.location ? ' · ' + esc(x.location) : '') + '</div>' +
-          '<h4>' + esc(tv(x.role)) + '</h4>' +
-          '<div class="note">' + esc(tv(x.note)) + '</div>' +
-        '</div>';
-      wrap.appendChild(it);
-    });
-  }
-
-  /* ============================================================ PROJECTS -- */
-  function renderProjects() {
-    var grid = el("proj-grid"); grid.innerHTML = "";
-    var list = S.projects.filter(function (p) { return matches(p.discipline, filter); });
-    el("filter-count").textContent = list.length + " " + (lang === "id" ? "proyek" : "projects");
-    list.forEach(function (p) {
-      var d = disc(p.discipline);
-      var card = document.createElement("button"); card.className = "proj-card"; card.type = "button";
-      var tools = (p.tools || []).slice(0, 5).map(function (tl) { return '<span class="tag">' + esc(tl) + '</span>'; }).join("");
-      var eviN = (p.evidence || []).length;
-      card.innerHTML =
-        '<div class="top"><span class="org">' + esc(p.org) + '</span><span class="pill ' + d.cls + '">' + d.text + '</span></div>' +
-        '<h3>' + esc(tv(p.title)) + '</h3>' +
-        '<div class="type">' + esc(tv(p.type)) + '</div>' +
-        '<div class="desc">' + esc(tv(p.summary)) + '</div>' +
-        '<div class="tools">' + tools + '</div>' +
-        '<div class="foot"><span class="evi-count">' + ICON.evi + eviN + ' ' + t("proj.evidence") + '</span>' +
-        '<span class="open">' + t("proj.view") + ICON.arrow + '</span></div>';
-      card.addEventListener("click", function () { openModal(p); });
-      grid.appendChild(card);
-    });
-  }
-
-  /* =============================================================== MODAL -- */
-  function tableauEmbed(url) {
-    var clean = url.split("?")[0];
-    return clean + "?:embed=y&:showVizHome=no&:tabs=no&:toolbar=yes&:display_count=no";
-  }
-  function evidenceNode(ev) {
-    var kindText = t("kind." + ev.kind);
-    var item = document.createElement("div"); item.className = "evi-item";
-    var cap = '<div class="evi-cap"><span class="t">' + esc(tv(ev.label)) + '</span><span class="kind">' + kindText + '</span></div>';
-
-    if (ev.kind === "tableau") {
-      if (ev.url) {
-        item.innerHTML = cap + '<iframe class="evi-frame" src="' + esc(tableauEmbed(ev.url)) + '" loading="lazy" referrerpolicy="no-referrer"></iframe>';
-      } else {
-        item.innerHTML = cap + '<div class="evi-ph">' + ICON.img + '<span>' + esc(t("evi.soon.tableau")) + '</span></div>';
-      }
-      return item;
-    }
-    if (ev.kind === "link") {
-      item.innerHTML = cap +
-        '<a class="evi-link" href="' + esc(ev.url || "#") + '" target="_blank" rel="noopener noreferrer">' +
-        '<span class="t">' + esc(tv(ev.label)) + '</span>' + inlineIco(ICON.ext, "var(--accent-ink)") + '</a>';
-      return item;
-    }
-    // image / map / doc
-    item.innerHTML = cap;
-    var phKey = ev.kind === "map" ? "evi.soon.map" : (ev.kind === "doc" ? "evi.soon.doc" : "evi.soon.image");
-    var holder = imgFallback(ev.src, tv(ev.label), t(phKey));
-    item.appendChild(holder);
-    // klik gambar -> lightbox
-    item.addEventListener("click", function (e) {
-      var im = holder.querySelector("img");
-      if (im && (e.target === im)) openLightbox(im.src, im.alt);
-    });
-    return item;
-  }
-  function openModal(p) {
-    el("modal-title").textContent = tv(p.title);
-    el("modal-sub").textContent = p.org + " · " + tv(p.type);
-    var body = el("modal-body"); body.innerHTML = "";
-
-    var sum = document.createElement("p"); sum.textContent = tv(p.summary); body.appendChild(sum);
-
-    if (p.impact) {
-      var il = document.createElement("div"); il.className = "blk-label"; il.textContent = t("modal.impact"); body.appendChild(il);
-      var ip = document.createElement("p"); ip.textContent = tv(p.impact); body.appendChild(ip);
-    }
-    if (p.tools && p.tools.length) {
-      var tl = document.createElement("div"); tl.className = "blk-label"; tl.textContent = t("modal.tools"); body.appendChild(tl);
-      var tw = document.createElement("div"); tw.className = "modal-tools";
-      tw.innerHTML = p.tools.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join("");
-      body.appendChild(tw);
-    }
-    // Tautan aksi
-    var links = (p.links || []).filter(function (l) { return l.url; });
-    if (links.length) {
-      var ll = document.createElement("div"); ll.className = "blk-label"; ll.textContent = t("modal.links"); body.appendChild(ll);
-      var lw = document.createElement("div"); lw.className = "modal-links";
-      lw.innerHTML = links.map(function (l) {
-        var label = l.label ? tv(l.label) : t("link." + (l.type || "link"));
-        var ico = l.type === "github" ? ICON.github : (l.type === "tableau" ? ICON.evi : ICON.ext);
-        return '<a class="btn btn-outline" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + ico + '<span>' + esc(label) + '</span></a>';
-      }).join("");
-      body.appendChild(lw);
-    }
-    if (p.evidence && p.evidence.length) {
-      var el2 = document.createElement("div"); el2.className = "blk-label"; el2.textContent = t("modal.evidence"); body.appendChild(el2);
-      var ew = document.createElement("div"); ew.className = "evi";
-      p.evidence.forEach(function (ev) { ew.appendChild(evidenceNode(ev)); });
-      body.appendChild(ew);
-    }
-    var modal = el("modal"); modal.classList.add("open"); document.body.style.overflow = "hidden";
-    el("modal-close").focus();
-  }
-  function closeModal() { el("modal").classList.remove("open"); document.body.style.overflow = ""; }
-
-/* ================================================================ MAPS -- */
-/* ================================================================ MAPS -- */
-function renderMaps() {
-  var g = el("map-grid");
-  g.innerHTML = "";
-
-  (S.mapGallery || []).forEach(function (cat) {
-
-    var card = document.createElement("div");
-    card.className = "map-card";
-
-    var tools = (cat.tools || [])
-      .map(function(t){
-        return '<span class="tag">'+esc(t)+'</span>';
-      }).join("");
-
-    card.innerHTML =
-      '<div class="cap">' +
-        '<h3>'+esc(tv(cat.category))+'</h3>' +
-        '<p>'+esc(tv(cat.description))+'</p>' +
-        '<div class="tools">'+tools+'</div>' +
-
-        '<button class="btn btn-primary view-maps">' +
-          'View Maps ' + ICON.arrow +
-        '</button>' +
-      '</div>';
-
-    card.querySelector(".view-maps")
-      .addEventListener("click", function(e){
-        e.stopPropagation();
-        openMapModal(cat);
-      });
-
-    g.appendChild(card);
-
-  });
-}
-function openMapModal(map) {
-  el("modal-title").textContent = tv(map.category);
-  el("modal-sub").textContent = "";
-
-  var body = el("modal-body");
-  body.innerHTML = "";
-
-  // deskripsi
-  var desc = document.createElement("p");
-  desc.textContent = tv(map.description);
-  body.appendChild(desc);
-
-  // tools
-  if (map.tools && map.tools.length) {
-    var tl = document.createElement("div");
-    tl.className = "blk-label";
-    tl.textContent = t("modal.tools");
-    body.appendChild(tl);
-
-    var tw = document.createElement("div");
-    tw.className = "modal-tools";
-    tw.innerHTML = map.tools.map(function(tool){
-      return '<span class="tag">'+esc(tool)+'</span>';
+    el("skills-grid").innerHTML = S.skills.map(function (s) {
+      return '<div class="skill-row"><h4>' + esc(tv(s.group)) + '</h4><div class="tags">' +
+        s.items.map(function (i) { return '<span class="tag">' + esc(i) + '</span>'; }).join("") + '</div></div>';
     }).join("");
-    body.appendChild(tw);
-  }
 
-  // gallery peta
-  if (map.outputs && map.outputs.length) {
-    var lbl = document.createElement("div");
-    lbl.className = "blk-label";
-    lbl.textContent = lang === "id" ? "Peta" : "Maps";
-    body.appendChild(lbl);
-
-    var grid = document.createElement("div");
-    grid.className = "evi";
-
-    map.outputs.forEach(function(out){
-
-      var item = document.createElement("div");
-      item.className = "evi-item";
-
-      item.innerHTML =
-        '<div class="evi-cap">' +
-          '<span class="t">'+esc(tv(out.title))+'</span>' +
-        '</div>';
-
-      var holder = imgFallback(
-        out.src,
-        tv(out.title),
-        lang==="id" ? "Peta akan tersaji" : "Map appears here"
-      );
-
-      item.appendChild(holder);
-
-      item.addEventListener("click",function(e){
-        var img = holder.querySelector("img");
-        if(img && e.target===img){
-          openLightbox(img.src,img.alt);
-        }
-      });
-
-      grid.appendChild(item);
-    });
-
-    body.appendChild(grid);
-  }
-
-  var modal = el("modal");
-  modal.classList.add("open");
-  document.body.style.overflow="hidden";
-}
-  /* =============================================================== CERTS -- */
-  function renderCerts() {
-    var g = el("cert-grid"); g.innerHTML = "";
-    S.certifications.filter(function (c) { return matches(c.discipline, role); }).forEach(function (c) {
-      var card = document.createElement("div"); card.className = "cert-card";
-      card.innerHTML =
-        '<span class="badge">' + ICON.cert + '</span>' +
-        '<div><h4>' + esc(c.name) + '</h4><div class="meta">' + esc(c.issuer) + ' · ' + esc(c.year) + '</div></div>';
-      g.appendChild(card);
-    });
+    el("cert-list").innerHTML = S.certifications.map(function (c) {
+      return '<li class="' + (c.highlight ? "hl" : "") + '"><span class="badge-ico">' + ICON.cert + '</span><div><strong>' + esc(c.name) +
+        '</strong><span>' + esc(c.issuer) + ' · ' + esc(c.year) + '</span></div></li>';
+    }).join("");
   }
 
   /* ============================================================== FOOTER -- */
   function renderFooter() {
-    el("footer-email").textContent = S.profile.email;
+    var p = S.profile;
+    el("footer-email").textContent = p.email;
     var links = [];
-    if (S.profile.linkedin) links.push('<a href="' + esc(S.profile.linkedin) + '" target="_blank" rel="noopener noreferrer">' + ICON.linkedin + 'LinkedIn</a>');
-    if (S.profile.linktree) links.push('<a href="' + esc(S.profile.linktree) + '" target="_blank" rel="noopener noreferrer">' + ICON.tree + 'Linktree</a>');
-    links.push('<a href="mailto:' + esc(S.profile.email) + '">' + ICON.mail + 'Email</a>');
+    if (p.linkedin) links.push('<a href="' + esc(p.linkedin) + '" target="_blank" rel="noopener noreferrer">' + ICON.linkedin + 'LinkedIn</a>');
+    if (p.github) links.push('<a href="' + esc(p.github) + '" target="_blank" rel="noopener noreferrer">' + ICON.github + 'GitHub</a>');
+    if (p.linktree) links.push('<a href="' + esc(p.linktree) + '" target="_blank" rel="noopener noreferrer">' + ICON.tree + 'Linktree</a>');
+    links.push('<a href="mailto:' + esc(p.email) + '">' + ICON.mail + 'Email</a>');
     el("footer-links").innerHTML = links.join("");
-    var year = new Date().getFullYear();
-    el("copy-text").textContent = "© " + year + " Wahyu Cahyaningrum Kusumawati";
+    el("copy-text").textContent = "© " + new Date().getFullYear() + " " + p.name;
+    el("updated-text").textContent = p.lastUpdated ? t("contact.updated") + " " + p.lastUpdated : "";
   }
-/* =============================================================== STATS -- */
-function renderStats() {
 
-  if (!S.stats) return;
+  /* =============================================================== MODAL -- */
+  function block(label) { var d = document.createElement("div"); d.className = "blk-label"; d.textContent = label; return d; }
+  function para(text) { var p = document.createElement("p"); p.textContent = text; return p; }
+  function tagsNode(list) { var d = document.createElement("div"); d.className = "modal-tools"; d.innerHTML = list.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join(""); return d; }
 
-  // Judul section
-  var eyebrow = document.querySelector('[data-i18n="stats.eyebrow"]');
-  if (eyebrow) eyebrow.textContent = tv(S.stats.eyebrow);
-
-  var title = document.querySelector('[data-i18n="stats.title"]');
-  if (title) title.textContent = tv(S.stats.title);
-
-  // Isi statistik
-  var wrap = el("hero-stats");
-  if (!wrap) return;
-
-  wrap.innerHTML = "";
-
-  S.stats.items.forEach(function(item){
-
-    var stat = document.createElement("div");
-    stat.className = "stat";
-
-    stat.innerHTML =
-      '<div class="icon">' +
-        '<i class="fa-solid ' + item.icon + '"></i>' +
-      '</div>' +
-
-      '<div class="num" data-count="' + item.value + '"' +
-      (item.suffix ? ' data-suffix="' + item.suffix + '"' : '') +
-      '>0</div>' +
-
-      '<span class="lbl">' +
-        esc(tv(item.label)) +
-      '</span>';
-
-    wrap.appendChild(stat);
-
-  });
-
-  // Jalankan lagi animasi angka
-  countUp();
-}
-  /* ============================================================= REVEAL --- */
-  var io;
-  function observeReveal() {
-    if (!("IntersectionObserver" in window)) {
-      document.querySelectorAll("[data-reveal]").forEach(function (n) { n.classList.add("in"); }); return;
+  function linksNode(links) {
+    links = (links || []).filter(function (l) { return l.url; });
+    if (!links.length) return null;
+    var d = document.createElement("div"); d.className = "modal-links";
+    d.innerHTML = links.map(function (l) {
+      var i = l.type === "github" ? ICON.github : ICON.ext;
+      return '<a class="btn ' + (l.type === "live" ? "btn-primary" : "btn-outline") + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + i + '<span>' + esc(l.label ? tv(l.label) : t("link." + (l.type || "link"))) + '</span></a>';
+    }).join("");
+    return d;
+  }
+  function evidenceNode(ev) {
+    var item = document.createElement("figure"); item.className = "evi-item";
+    if (ev.kind === "tableau" && ev.url) {
+      item.innerHTML = '<iframe class="evi-frame" src="' + esc(ev.url.split("?")[0] + "?:embed=y&:showVizHome=no&:tabs=no&:toolbar=yes") + '" loading="lazy" title="' + esc(tv(ev.label)) + '"></iframe>';
+    } else if (ev.kind === "link") {
+      item.innerHTML = '<a class="evi-link" href="' + esc(ev.url || "#") + '" target="_blank" rel="noopener noreferrer">' + esc(tv(ev.label)) + ICON.ext + '</a>';
+      return item;
+    } else {
+      var holder = imgOr(ev.src, tv(ev.label), '<div class="evi-ph">' + ICON.img + '<span>' + esc(t("evi.soon")) + '</span></div>', "evi-media");
+      holder.addEventListener("click", function () { var im = holder.querySelector("img"); if (im) openLightbox(im.src, im.alt); });
+      item.appendChild(holder);
     }
-    if (!io) io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.08 });
-    document.querySelectorAll("[data-reveal]:not(.in)").forEach(function (n) { io.observe(n); });
+    var cap = document.createElement("figcaption"); cap.textContent = tv(ev.label); item.appendChild(cap);
+    return item;
+  }
+  function evidenceGrid(list) {
+    var d = document.createElement("div"); d.className = "evi";
+    list.forEach(function (ev) { d.appendChild(evidenceNode(ev)); });
+    return d;
+  }
+  function showModal(title, sub, nodes) {
+    el("modal-title").textContent = title;
+    el("modal-sub").textContent = sub || "";
+    var body = el("modal-body"); body.innerHTML = "";
+    nodes.forEach(function (n) { if (n) body.appendChild(n); });
+    el("modal").classList.add("open"); document.body.style.overflow = "hidden";
+    el("modal").scrollTop = 0;
+    el("modal-close").focus();
   }
 
-  /* =============================================================== i18n --- */
+  function openWebgis(w) {
+    var nodes = [para(tv(w.summary))];
+    if (w.confidential) { var c = para(t("modal.private")); c.className = "note-private"; nodes.push(c); }
+    nodes.push(linksNode(w.links));
+    if (w.contribution) {
+      nodes.push(block(t("modal.contribution")));
+      nodes.push(para(tv(w.contribution)));
+    }
+    if (w.mechanisms && w.mechanisms.length) {
+      nodes.push(block(t("modal.mechanisms")));
+      var ml = document.createElement("ul"); ml.className = "feat";
+      ml.innerHTML = w.mechanisms.map(function (m) { return '<li>' + esc(tv(m)) + '</li>'; }).join("");
+      nodes.push(ml);
+    }
+    if (w.features && w.features.length) {
+      nodes.push(block(t("modal.features")));
+      var ul = document.createElement("ul"); ul.className = "feat";
+      ul.innerHTML = w.features.map(function (f) { return '<li>' + esc(tv(f)) + '</li>'; }).join("");
+      nodes.push(ul);
+    }
+    if (w.architecture) { nodes.push(block(t("modal.arch"))); var a = para(tv(w.architecture)); a.className = "arch"; nodes.push(a); }
+    if (w.tools && w.tools.length) { nodes.push(block(t("modal.tools"))); nodes.push(tagsNode(w.tools)); }
+    if (w.evidence && w.evidence.length) { nodes.push(block(t("modal.evidence"))); nodes.push(evidenceGrid(w.evidence)); }
+    showModal(tv(w.title), [tv(w.client), w.via, w.year].filter(Boolean).join(" · "), nodes);
+  }
+  function closeModal() { el("modal").classList.remove("open"); document.body.style.overflow = ""; }
+  /* Lightbox dengan keterangan dan navigasi sebelumnya/berikutnya. */
+  var lbList = [], lbIdx = 0;
+  function lbShow() {
+    var it = lbList[lbIdx]; if (!it) return;
+    var img = el("lightbox-img"); img.src = it.src; img.alt = it.title || "";
+    el("lb-cap").innerHTML = '<strong>' + esc(it.title || "") + '</strong>' +
+      (it.sub ? '<span>' + esc(it.sub) + '</span>' : '') +
+      (lbList.length > 1 ? '<span class="lb-count">' + (lbIdx + 1) + ' / ' + lbList.length + '</span>' : '') +
+      (it.tableau ? '<a href="' + esc(it.tableau) + '" target="_blank" rel="noopener noreferrer">' + t("lb.tableau") + '</a>' : '');
+    el("lightbox").classList.toggle("single", lbList.length < 2);
+  }
+  function openLightboxList(list, idx) {
+    lbList = list; lbIdx = idx || 0; lbShow();
+    el("lightbox").classList.add("open"); document.body.style.overflow = "hidden";
+    el("lb-close").focus();
+  }
+  function openLightbox(src, alt) { openLightboxList([{ src: src, title: alt }], 0); }
+  function lbStep(d) { if (lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
+  function closeLightbox() {
+    el("lightbox").classList.remove("open"); el("lightbox-img").src = "";
+    if (!el("modal").classList.contains("open")) document.body.style.overflow = "";
+  }
+
+  /* ================================================================ i18n -- */
   function applyStaticI18n() {
     document.querySelectorAll("[data-i18n]").forEach(function (n) {
       var k = n.getAttribute("data-i18n"); if (UI[k]) n.textContent = UI[k][lang];
     });
     document.documentElement.lang = lang;
-    document.querySelectorAll(".stat .lbl").forEach(function (s) {
-      var v = s.getAttribute("data-" + lang); if (v) s.textContent = v;
-    });
   }
 
-  function renderAll() {
-    applyStaticI18n();
-    renderHero();
-renderAbout();
-renderSkills();
-renderServices();
-renderExperience();
-renderProjects();
-renderMaps();
-renderCerts();
-renderFooter();
-renderStats();
-updateRoleHint();
-observeReveal();
+  /* ============================================================== REVEAL -- */
+  var io;
+  function observeReveal() {
+    var nodes = document.querySelectorAll("[data-reveal]:not(.in)");
+    if (reduce || !("IntersectionObserver" in window)) { nodes.forEach(function (n) { n.classList.add("in"); }); return; }
+    if (!io) io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    nodes.forEach(function (n) { io.observe(n); });
   }
 
-  /* ============================================================== EVENTS -- */
-  function setLang(l) {
-    lang = l;
-    document.querySelectorAll(".lang-toggle button").forEach(function (b) {
-      var on = b.getAttribute("data-lang") === l;
-      b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
-    });
-    try { localStorage.setItem("wck2_lang", l); } catch (e) {}
-    renderAll();
-  }
-  function updateRoleHint() { var h = el("role-hint"); if (h) h.textContent = t("role." + role + ".d"); }
-  // Satu keadaan bersama: toggle hero & chip portofolio mengendalikan hal yang sama.
-  // doScroll=true (dari hero) mengantar turun ke portofolio; dari chip tidak (sudah di situ).
-  function setRole(r) {
-    role = r;
-    filter = r;
-
-    document.body.setAttribute("data-accent", r);
-
-    document.querySelectorAll(".role-opt").forEach(function (c) {
-      var on = c.getAttribute("data-role") === r;
-      c.classList.toggle("active", on);
-      c.setAttribute("aria-pressed", String(on));
-    });
-
-    document.querySelectorAll(".chip").forEach(function (c) {
-      c.classList.toggle(
-        "active",
-        c.getAttribute("data-filter") === r
-      );
-    });
-
-    updateRoleHint();
-
-    try {
-      localStorage.setItem("wck2_role", r);
-    } catch (e) {}
-
-    renderSkills();
-    renderExperience();
-    renderProjects();
-    renderCerts();
-}
-
-  function openLightbox(src, alt) { var lb = el("lightbox"); el("lightbox-img").src = src; el("lightbox-img").alt = alt || ""; lb.classList.add("open"); }
-  function closeLightbox() { el("lightbox").classList.remove("open"); el("lightbox-img").src = ""; }
-
-  function copyEmail() {
-    var lbl = el("copy-email-label"), orig = t("contact.copy");
-    function done() { lbl.textContent = t("contact.copied"); setTimeout(function () { lbl.textContent = orig; }, 1600); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(S.profile.email).then(done, function () { fallbackCopy(S.profile.email); done(); });
-    } else { fallbackCopy(S.profile.email); done(); }
-  }
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta);
-  }
-
-  function bind() {
-    document.querySelectorAll(".lang-toggle button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
-    document.querySelectorAll(".role-opt").forEach(function (c) { c.addEventListener("click", function () { setRole(c.getAttribute("data-role"), true); }); });
-    document.querySelectorAll(".chip").forEach(function (c) { c.addEventListener("click", function () { setRole(c.getAttribute("data-filter"), false); }); });
-    el("modal-close").addEventListener("click", closeModal);
-    el("modal").addEventListener("click", function (e) { if (e.target === el("modal")) closeModal(); });
-    el("lightbox").addEventListener("click", closeLightbox);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); closeLightbox(); } });
-    el("copy-email").addEventListener("click", copyEmail);
-    // burger
-    var burger = el("burger"), links = el("nav-links");
-    burger.addEventListener("click", function () {
-      var show = links.classList.toggle("show");
-      burger.setAttribute("aria-expanded", String(show));
-    });
-    document.querySelectorAll(".nav-links a").forEach(function (a) { a.addEventListener("click", function () { links.classList.remove("show"); burger.setAttribute("aria-expanded", "false"); }); });
-    // scroll progress + nav elevation
-    var prog = el("scroll-progress"), nav = el("nav");
-    window.addEventListener("scroll", function () {
-      var h = document.documentElement, top = h.scrollTop || document.body.scrollTop || 0, max = h.scrollHeight - h.clientHeight;
-      prog.style.width = (max > 0 ? (top / max * 100) : 0).toFixed(2) + "%";
-      nav.classList.toggle("scrolled", top > 8);
-    }, { passive: true });
-  }
-
-  /* Hitung-naik statistik */
   function countUp() {
     var nums = document.querySelectorAll(".stat .num");
     function run(n) {
       var target = parseFloat(n.getAttribute("data-count")) || 0, suf = n.getAttribute("data-suffix") || "";
-      if (reduce) { n.innerHTML = target + (suf ? '<span class="suf">' + suf + '</span>' : ''); return; }
-      var start = null, dur = 1300;
-      function tick(ts) {
-        if (!start) start = ts; var p = Math.min((ts - start) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-        n.innerHTML = Math.round(target * e) + (suf ? '<span class="suf">' + suf + '</span>' : '');
+      if (reduce) { n.textContent = target + suf; return; }
+      var start = null, dur = 1200;
+      (function tick(ts) {
+        if (ts == null) return requestAnimationFrame(tick);
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+        n.textContent = Math.round(target * e) + suf;
         if (p < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+      })();
     }
     if ("IntersectionObserver" in window) {
       var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { run(e.target); o.unobserve(e.target); } }); }, { threshold: .4 });
       nums.forEach(function (n) { o.observe(n); });
-    } else { nums.forEach(run); }
+    } else nums.forEach(run);
   }
 
-  /* ================================================================ INIT -- */
+  function renderAll() {
+    applyStaticI18n();
+    renderHero(); renderStats(); renderWebgis(); renderGallery("maps"); renderGallery("data");
+    renderExperience(); renderAbout(); renderFooter();
+    observeReveal();
+  }
+
+  /* ============================================================== EVENTS -- */
+  function setLang(l) {
+    lang = l === "en" ? "en" : "id";
+    document.querySelectorAll(".lang-toggle button").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === lang;
+      b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+    });
+    try { localStorage.setItem("wck3_lang", lang); } catch (e) {}
+    renderAll();
+  }
+  function copyEmail() {
+    var lbl = el("copy-email-label");
+    function done() { lbl.textContent = t("contact.copied"); setTimeout(function () { lbl.textContent = t("contact.copy"); }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(S.profile.email).then(done, done);
+    else done();
+  }
+
+  function bind() {
+    document.querySelectorAll(".lang-toggle button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
+    el("modal-close").addEventListener("click", closeModal);
+    el("modal").addEventListener("click", function (e) { if (e.target === el("modal")) closeModal(); });
+    el("lightbox").addEventListener("click", function (e) { if (e.target === el("lightbox") || e.target.classList.contains("lb-fig")) closeLightbox(); });
+    el("lb-close").addEventListener("click", closeLightbox);
+    el("lb-prev").addEventListener("click", function () { lbStep(-1); });
+    el("lb-next").addEventListener("click", function () { lbStep(1); });
+    document.addEventListener("keydown", function (e) {
+      var lbOpen = el("lightbox").classList.contains("open");
+      if (lbOpen && e.key === "ArrowRight") return lbStep(1);
+      if (lbOpen && e.key === "ArrowLeft") return lbStep(-1);
+      if (e.key !== "Escape") return;
+      if (lbOpen) closeLightbox(); else closeModal();
+    });
+    // geser (swipe) di HP
+    var x0 = null;
+    el("lightbox").addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    el("lightbox").addEventListener("touchend", function (e) {
+      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    el("copy-email").addEventListener("click", copyEmail);
+    var burger = el("burger"), links = el("nav-links");
+    burger.addEventListener("click", function () { var show = links.classList.toggle("show"); burger.setAttribute("aria-expanded", String(show)); });
+    document.querySelectorAll(".nav-links a").forEach(function (a) { a.addEventListener("click", function () { links.classList.remove("show"); burger.setAttribute("aria-expanded", "false"); }); });
+    var prog = el("scroll-progress"), nav = el("nav");
+    window.addEventListener("scroll", function () {
+      var h = document.documentElement, top = h.scrollTop || document.body.scrollTop || 0, max = h.scrollHeight - h.clientHeight;
+      prog.style.width = (max > 0 ? top / max * 100 : 0).toFixed(2) + "%";
+      nav.classList.toggle("scrolled", top > 8);
+    }, { passive: true });
+  }
+
   function init() {
-    try {
-      var sl = localStorage.getItem("wck2_lang"); if (sl) lang = sl;
-      var sr = localStorage.getItem("wck2_role"); if (sr) role = sr;
-    } catch (e) {}
-    filter = role;
-    document.body.setAttribute("data-accent", role);
+    try { var sl = localStorage.getItem("wck3_lang"); if (sl) lang = sl; } catch (e) {}
     bind();
     setLang(lang);
-    document.querySelectorAll(".role-opt").forEach(function (c) { var on = c.getAttribute("data-role") === role; c.classList.toggle("active", on); c.setAttribute("aria-pressed", String(on)); });
-    document.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-filter") === filter); });
-    countUp();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

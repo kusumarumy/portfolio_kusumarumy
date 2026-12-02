@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wahyu Cahyaningrum Kusumawati | Full-Stack WebGIS Developer</title>
+  <meta name="description" content="Full-Stack WebGIS Developer dan lulusan Teknik Geodesi UGM. Membangun WebGIS produksi untuk instansi pemerintah di Indonesia dan Timor-Leste dengan Next.js, MapLibre, CesiumJS, dan PostGIS." />
+  <meta name="author" content="Wahyu Cahyaningrum Kusumawati" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f2833" />
+  <link rel="canonical" href="https://portfoliokusumarumy.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://portfoliokusumarumy.vercel.app/" />
+  <meta property="og:title" content="Wahyu Cahyaningrum Kusumawati — Full-Stack WebGIS Developer" />
+  <meta property="og:description" content="WebGIS produksi untuk instansi pemerintah di Indonesia dan Timor-Leste: dari survei GNSS dan olah raster hingga PostGIS dan peta web modern." />
+  <meta property="og:image" content="https://portfoliokusumarumy.vercel.app/assets/img/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f2833'/><circle cx='16' cy='16' r='5' fill='none' stroke='%230fb5a5' stroke-width='2.4'/><circle cx='16' cy='16' r='1.8' fill='%23f0a020'/></svg>" />
+</head>
+<body>
+
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ============================================================= NAV -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Beranda">
+        <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0f2833"/>
+          <path d="M4 8h24M4 14h24M4 20h24M4 26h24M9 4v24M16 4v24M23 4v24" stroke="#2c4d58" stroke-width=".7"/>
+          <circle cx="16" cy="16" r="6" fill="none" stroke="#1599a0" stroke-width="2.6"/>
+          <circle cx="16" cy="16" r="2" fill="#f0a020"/>
+        </svg>
+        <span>Wahyu Cahyaningrum Kusumawati</span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Navigasi utama">
+        <a href="#webgis" data-i18n="nav.webgis">WebGIS</a>
+        <a href="#maps" data-i18n="nav.maps">Peta</a>
+        <a href="#data" data-i18n="nav.data">Data Analyst</a>
+        <a href="#experience" data-i18n="nav.exp">Pengalaman</a>
+        <a href="#about" data-i18n="nav.about">Tentang</a>
+        <a href="#contact" data-i18n="nav.contact">Kontak</a>
+      </nav>
+      <div class="nav-tools">
+        <div class="lang-toggle" role="group" aria-label="Bahasa">
+          <button data-lang="id" class="active" aria-pressed="true">ID</button>
+          <button data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="nav-burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <!-- ============================================================ 1. HERO -->
+  <section class="hero" id="top">
+    <div class="hero-graticule" aria-hidden="true"></div>
+    <div class="hero-contour" aria-hidden="true">
+      <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#1599a0" stroke-width="1">
+        <path d="M-50 480 C 200 430, 380 520, 620 460 S 1000 380, 1260 440" opacity=".35"/>
+        <path d="M-50 520 C 220 470, 400 560, 640 500 S 1020 420, 1260 480" opacity=".25"/>
+        <path d="M-50 560 C 240 510, 420 600, 660 540 S 1040 460, 1260 520" opacity=".18"/>
+      </svg>
+    </div>
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <h1>Wahyu <span class="acctint">Cahyaningrum</span> Kusumawati</h1>
+        <div class="role" id="hero-role"></div>
+        <p class="tagline" id="hero-tagline"></p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#webgis" data-i18n="hero.cta1">Lihat Portofolio</a>
+          <span id="hero-cv"></span>
+        </div>
+        <div class="hero-meta" id="hero-meta"></div>
+      </div>
+      <div class="hero-photo" id="hero-photo" aria-hidden="true">
+        <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+      </div>
+      <div class="hero-stats" id="hero-stats"></div>
+    </div>
+  </section>
+
+  <!-- =================================================== 2. WEBGIS SHOWCASE -->
+  <section class="section section--alt" id="webgis">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow" data-i18n="webgis.eyebrow">WebGIS Showcase</span>
+        <h2 data-i18n="webgis.title">Aplikasi peta yang saya bangun</h2>
+      </div>
+      <div class="wg-grid" id="wg-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 3. PETA -->
+  <section class="section" id="maps">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow" data-i18n="maps.eyebrow">Peta</span>
+        <h2 data-i18n="maps.title">Kartografi dan peta tematik</h2>
+      </div>
+      <div class="filter-bar" id="maps-filter" role="group" aria-label="Filter peta"></div>
+      <p class="filter-note" id="maps-note"></p>
+      <div class="tile-grid" id="maps-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 4. DATA ANALYST -->
+  <section class="section section--alt" id="data">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow" data-i18n="data.eyebrow">Data Analyst</span>
+        <h2 data-i18n="data.title">Dashboard dan tata kelola data</h2>
+      </div>
+      <div class="filter-bar" id="data-filter" role="group" aria-label="Filter dashboard"></div>
+      <p class="filter-note" id="data-note"></p>
+      <div class="tile-grid tile-grid--wide" id="data-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= 5. EXPERIENCE -->
+  <section class="section" id="experience">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow" data-i18n="exp.eyebrow">Pengalaman</span>
+        <h2 data-i18n="exp.title">Pemerintah, BUMN, dan swasta</h2>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 6. ABOUT -->
+  <section class="section section--alt" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div data-reveal>
+          <span class="eyebrow" data-i18n="about.eyebrow">Tentang</span>
+          <p class="intro" id="about-intro"></p>
+          <div class="skills-grid" id="skills-grid"></div>
+        </div>
+        <aside class="about-side" data-reveal>
+          <div class="edu-card">
+            <span class="eyebrow" data-i18n="about.edu">Pendidikan</span>
+            <div id="edu-body"></div>
+          </div>
+          <div class="edu-card">
+            <span class="eyebrow" data-i18n="about.certs">Sertifikasi</span>
+            <ul class="cert-list" id="cert-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- ========================================================= 7. CONTACT -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <span class="eyebrow" data-i18n="contact.eyebrow">Kontak</span>
+      <h3 data-i18n="contact.title">Mari bicara soal WebGIS dan data spasial</h3>
+      <div class="footer-mail">
+        <span class="addr" id="footer-email"></span>
+        <button class="copy-btn" id="copy-email" type="button">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span id="copy-email-label" data-i18n="contact.copy">Salin email</span>
+        </button>
+      </div>
+      <div class="footer-links" id="footer-links"></div>
+      <div class="footer-bottom">
+        <span id="copy-text"></span>
+        <span id="updated-text"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================== MODAL -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title"></h3>
+          <div class="sub" id="modal-sub"></div>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Tutup" type="button">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar">
+    <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <figure class="lb-fig">
+      <img id="lightbox-img" alt="" />
+      <figcaption id="lb-cap"></figcaption>
+    </figure>
+    <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
